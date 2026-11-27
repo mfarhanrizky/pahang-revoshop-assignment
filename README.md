@@ -8,7 +8,7 @@
 - `categories` – Menyimpan informasi kategori produk.
 - `products` – Menyimpan informasi produk dan memiliki relasi *many-to-one* dengan tabel `categories`.
 - `orders` – Menyimpan informasi pesanan yang dibuat oleh pengguna.
-- `order_item` – Merupakan tabel penghubung (*junction table*) antara tabel `orders` dan `products`, yang merepresentasikan relasi *many-to-many*. Tabel ini juga menyimpan detail setiap produk dalam pesanan, seperti jumlah dan harga.
+- `order_items` – Merupakan tabel penghubung (*junction table*) antara tabel `orders` dan `products`, yang merepresentasikan relasi *many-to-many*. Tabel ini juga menyimpan detail setiap produk dalam pesanan, seperti jumlah dan harga.
 
 ### Table Users
 
@@ -66,3 +66,6 @@
 | Constraint |
 |------------|
 | `UNIQUE (order_id, product_id)` |
+
+### Alur Pembuatan Tabel
+- users -> orders -> categories -> products -> order_items
