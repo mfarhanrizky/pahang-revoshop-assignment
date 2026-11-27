@@ -10,7 +10,7 @@
 - `orders` – Menyimpan informasi pesanan yang dibuat oleh pengguna.
 - `order_items` – Merupakan tabel penghubung (*junction table*) antara tabel `orders` dan `products`, yang merepresentasikan relasi *many-to-many*. Tabel ini juga menyimpan detail setiap produk dalam pesanan, seperti jumlah dan harga.
 
-### Table Users
+### Tabel Users
 
 | Field | TYPE | CONSTRAINTS | DEFAULT |
 |-------|------|-------------|:-------:|
@@ -20,7 +20,7 @@
 | `hashed_password` | `TEXT` | `NOT NULL` | - |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL` | `NOW()` |
 
-### Table Categories
+### Tabel Categories
 
 | Field | TYPE | CONSTRAINTS | DEFAULT |
 |-------|------|-------------|:-------:|
@@ -29,7 +29,7 @@
 | `description` | `TEXT` | - | `NULL` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL` | `NOW()` |
 
-### Table Products
+### Tabel Products
 
 | Field | TYPE | CONSTRAINTS | DEFAULT |
 |-------|------|-------------|:-------:|
@@ -41,7 +41,7 @@
 | `stock` | `INT` | `NOT NULL, CHECK (stock >= 0)` | `0` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL` | `NOW()` |
 
-### Table Orders
+### Tabel Orders
 
 | Field | TYPE | CONSTRAINTS | DEFAULT |
 |-------|------|-------------|:-------:|
@@ -51,7 +51,7 @@
 | `status` | `VARCHAR(20)` | `NOT NULL, CHECK (status IN ('pending', 'processing', 'shipped', 'delivered', 'cancelled'))` | `'pending'` |
 | `ordered_at` | `TIMESTAMPTZ` | `NOT NULL` | `NOW()` |
 
-### Table Order Items
+### Tabel Order Items
 
 | Field | TYPE | CONSTRAINTS | DEFAULT |
 |-------|------|-------------|:-------:|

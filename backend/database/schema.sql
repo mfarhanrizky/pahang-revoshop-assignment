@@ -29,3 +29,34 @@ CREATE TABLE IF NOT EXISTS orders (
             'pending', 'processing', 'shipped', 'delivered', 'cancelled'
         ))
 );
+
+-- Create categories table
+CREATE TABLE IF NOT EXISTS categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(150) NOT NULL UNIQUE,
+    description TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Create products table
+CREATE TABLE IF NOT EXISTS products (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    category_id UUID NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    price NUMERIC(12, 2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_category_id
+        FOREIGN KEY (category_id)
+        REFERENCES categories(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    
+    CONSTRAINT check_products_price
+        CHECK (price >= 0),
+
+    CONSTRAINT check_products_stock
+        CHECK (stock >= 0)
+);
