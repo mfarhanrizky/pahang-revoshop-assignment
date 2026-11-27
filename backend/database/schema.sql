@@ -60,3 +60,33 @@ CREATE TABLE IF NOT EXISTS products (
     CONSTRAINT check_products_stock
         CHECK (stock >= 0)
 );
+
+-- Create order_items table
+CREATE TABLE IF NOT EXISTS order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID NOT NULL,
+    product_id UUID NOT NULL,
+    quantity INT NOT NULL,
+    unit_price NUMERIC(12,2) NOT NULL,
+
+    CONSTRAINT fk_order_id
+        FOREIGN KEY (order_id)
+        REFERENCES orders(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    
+    CONSTRAINT fk_product_id
+        FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+
+    CONSTRAINT unq_order_product
+        UNIQUE (order_id, product_id),
+
+    CONSTRAINT check_quantity
+        CHECK (quantity > 0),
+    
+    CONSTRAINT check_unit_price
+        CHECK (unit_price >= 0)
+);

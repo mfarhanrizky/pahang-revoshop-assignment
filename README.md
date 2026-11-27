@@ -67,5 +67,7 @@
 |------------|
 | `UNIQUE (order_id, product_id)` |
 
+Constraint ini memastikan bahwa **produk yang sama** tidak tercatat lebih dari satu kali dalam pesanan yang sama.
+
 ### Alur Pembuatan Tabel
-- users -> orders -> categories -> products -> order_items
+- users & orders -> categories & products -> order_items
