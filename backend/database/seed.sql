@@ -1,4 +1,3 @@
-SELECT * FROM users;
 -- Inserting data to users table
 INSERT INTO users (
     name,
@@ -12,3 +11,16 @@ VALUES
 	('Dinda Putri',	'dinda@gmail.com', 'hash-dinda'),
     ('Eko Pratama', 'eko@gmail.com', 'hash-eko');
 
+-- Inserting data to categories table
+INSERT INTO categories (
+    name,
+    description
+)
+VALUES
+    ('Electronics', 'Perangkat elektronik dan gadget'),
+    ('Fashion', 'Pakaian dan aksesori'),
+    ('Home & Living', 'Perlengkapan rumah tangga'),
+    ('Sports', DEFAULT),
+    ('Books', 'Buku dan alat tulis');
+
+SELECT * FROM categories;
