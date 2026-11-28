@@ -59,3 +59,24 @@ VALUES
     ('ae7c2859-c3af-432e-b039-b47e962bbf6e', 495000, 'delivered'),
     ('9af9d6b3-044c-4c48-bac0-bfb9525ca95b', 120000, 'cancelled'),
     ('11e2a8e0-b2b9-4231-bb71-75f71dbefb77', 260000, 'pending');
+
+SELECT * FROM order_items;
+-- Inserting data for order_items
+INSERT INTO order_items (
+    order_id,
+    product_id,
+    quantity,
+    unit_price
+)
+VALUES
+    ('24343b64-0e56-4740-b88c-46dccf6f83d0', 'f51fcc7f-b083-47c7-9193-d0c75026a3c2', 1, 450000),
+    ('24343b64-0e56-4740-b88c-46dccf6f83d0', 'bef9ac82-385d-41f3-91d2-97a413eb610b', 1, 150000),
+    ('67c39366-9bd1-4112-8029-b9ba78e667e1', '863528a4-f6ae-4798-a957-e5d41c069fad', 1, 85000),
+    ('3cc3a776-901a-4d8f-8142-65d95a061692', 'ea6ec2f6-474c-434f-8de1-8ab79e498131', 1, 550000),
+    ('e9d6f735-5b91-4778-ab93-21eeb81736aa', 'af736dda-7525-4992-bd21-22326577bc77', 1, 175000),
+    ('e9d6f735-5b91-4778-ab93-21eeb81736aa', '1dc83d7c-b643-4d5d-96ba-b55cc2253094', 2, 65000),
+    ('455a423d-c729-4587-9f16-618af3db63e5', 'db24b44d-6f7c-45c6-bc7b-1f113390cadc', 1, 220000),
+    ('455a423d-c729-4587-9f16-618af3db63e5', 'f5e97cbb-07ab-4200-8819-7b61ce6cbce3', 1, 275000),
+    ('64186dc6-38c2-4ffa-8089-764a665e67a0', '950d3116-c1da-43ed-91af-bb37b97b4224', 1, 120000),
+    ('55ba6a00-fbb0-4a19-b694-03cf46ef3af5', 'bacc3015-9001-4b9e-a08f-f93ddd82ca23', 1, 130000),
+    ('55ba6a00-fbb0-4a19-b694-03cf46ef3af5', 'af736dda-7525-4992-bd21-22326577bc77', 1, 130000);
