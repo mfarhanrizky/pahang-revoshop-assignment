@@ -1,6 +1,27 @@
 # REVOSHOP - DATABASE DESIGN
-
 ## Checkpoint 1
+
+## PostgreSQL Installation and Verification
+
+PostgreSQL 19.0 telah berhasil diinstal secara lokal. Kata sandi superuser `postgres` sudah dikonfigurasi, dan instalasi sudah diverifikasi melalui koneksi yang berhasil ke server lokal pada port `1111`. Untuk proses pengerjaan dan pengelolaan database, digunakan **Visual Studio Code (VS Code)** dengan ekstensi **PostgreSQL**.
+
+**1. PostgreSQL Version**
+
+![PostgreSQL Version](PostgreSQL%20Version.png)
+
+**2. Superuser and Password Configuration Connection Verification**
+
+```bash
+psql -U postgres -h localhost -p 1111 -d postgres -W -c "SELECT version(); SELECT current_user, current_database(), inet_server_addr(), inet_server_port();"
+```
+
+![Superuser and Password](Superuser%20%26%20Password.png)
+
+**3. Database List & ERD DB (VS Code PostgreSQL Extension)**
+
+![Database List & ERD DB](Database%20List%20%26%20ERD%20DB.png)
+
+Verifikasi tersebut memastikan bahwa PostgreSQL berjalan dengan baik menggunakan pengguna `postgres` pada port `1111`, serta lingkungan kerja di VS Code dengan ekstensi PostgreSQL sudah terhubung dan siap digunakan untuk pengerjaan selanjutnya.
 
 ### Struktur Tabel Database
 
