@@ -86,7 +86,11 @@ Constraint ini memastikan bahwa **produk yang sama** tidak tercatat lebih dari s
 
 
 ### Alur Pembuatan Tabel
-- users & orders -> categories & products -> order_items
+users & categories
+       ↓
+orders & products
+       ↓
+   order_items
 
 ## Seed Data
 
@@ -135,7 +139,7 @@ Seed data digunakan untuk mengisi database REVOSHOP dengan data awal yang realis
 | UUID-ORD-002 | UUID-USER-002 | 85000 | pending |
 | UUID-ORD-003 | UUID-USER-003 | 550000 | shipped |
 | UUID-ORD-004 | UUID-USER-001 | 305000 | processing |
-| UUID-ORD-005 | UUID-USER-004 | 395000 | delivered |
+| UUID-ORD-005 | UUID-USER-004 | 495000 | delivered |
 | UUID-ORD-006 | UUID-USER-005 | 120000 | cancelled |
 | UUID-ORD-007 | UUID-USER-002 | 260000 | pending |
 
@@ -150,7 +154,7 @@ Seed data digunakan untuk mengisi database REVOSHOP dengan data awal yang realis
 | UUID-ITEM-005 | UUID-ORD-004 | UUID-PROD-007 | 1 | 175000 |
 | UUID-ITEM-006 | UUID-ORD-004 | UUID-PROD-008 | 2 | 65000 |
 | UUID-ITEM-007 | UUID-ORD-005 | UUID-PROD-006 | 1 | 220000 |
-| UUID-ITEM-008 | UUID-ORD-005 | UUID-PROD-003 | 1 | 175000 |
+| UUID-ITEM-008 | UUID-ORD-005 | UUID-PROD-003 | 1 | 275000 |
 | UUID-ITEM-009 | UUID-ORD-006 | UUID-PROD-010 | 1 | 120000 |
 | UUID-ITEM-010 | UUID-ORD-007 | UUID-PROD-009 | 1 | 130000 |
 | UUID-ITEM-011 | UUID-ORD-007 | UUID-PROD-007 | 1 | 130000 |
@@ -172,4 +176,4 @@ Seed data digunakan untuk mengisi database REVOSHOP dengan data awal yang realis
 - `unit_price` menyimpan harga produk pada saat transaksi dilakukan.
 - Setiap pesanan dapat memiliki satu atau lebih item produk.
 - Status pesanan hanya dapat menggunakan nilai `pending`, `processing`, `shipped`, `delivered`, atau `cancelled`.
-
+- total_price dihitung oleh backend berdasarkan `quantity` * `unit_price` dari seluruh item pesanan.
