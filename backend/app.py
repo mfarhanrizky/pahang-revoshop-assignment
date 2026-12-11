@@ -1,30 +1,22 @@
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, jsonify
+from config import Config
+from extensions import db, migrate
 
 app = Flask(__name__)
+app.config.from_object(Config)
+
+db.init_app(app)
+migrate.init_app(app, db)
 
 products = [
-    {
-        "id": 1,
-        "name": "Wireless Mouse",
-        "price": 150000
-    },
-    {
-        "id": 2,
-        "name": "Mechanical Keyboard",
-        "price": 450000
-    },
-    {
-        "id": 3,
-        "name": "USB-C Hub",
-        "price": 275000
-    }
+    {"id": 1, "name": "Wireless Mouse", "price": 150000},
+    {"id": 2, "name": "Mechanical Keyboard", "price": 450000},
+    {"id": 3, "name": "USB-C Hub", "price": 275000}
 ]
-
-
-@app.route("/")
-def home():
-    return "Flask is running"
 
 
 @app.route("/products", methods=["GET"])
@@ -43,6 +35,11 @@ def get_product(product_id):
         return jsonify({"message": "Product not found"}), 404
 
     return jsonify(product)
+
+
+with app.app_context():
+    with db.engine.connect():
+        print("Database connection successful!")
 
 
 if __name__ == "__main__":
