@@ -2,14 +2,14 @@
 INSERT INTO users (
     name,
     email,
-    hashed_password
+    password_hash
 )
 VALUES
-    ('Andi Saputra', 'andi@gmail.com', 'hash-andi'),
-	('Budi Santoso', 'budi@gmail.com', 'hash-budi'),
-	('Citra Lestari', 'citra@gmail.com', 'hash-citra'),
-	('Dinda Putri',	'dinda@gmail.com', 'hash-dinda'),
-    ('Eko Pratama', 'eko@gmail.com', 'hash-eko');
+    ('Andi Saputra', 'andi@gmail.com', 'hash-andi-seed'),
+	('Budi Santoso', 'budi@gmail.com', 'hash-budi-seed'),
+	('Citra Lestari', 'citra@gmail.com', 'hash-citra-seed'),
+	('Dinda Putri',	'dinda@gmail.com', 'hash-dinda-seed'),
+    ('Eko Pratama', 'eko@gmail.com', 'hash-eko-seed');
 
 -- Inserting data to categories table
 INSERT INTO categories (
@@ -32,16 +32,16 @@ INSERT INTO products (
     stock
 )
 VALUES
-    ('ab92c7f3-352f-4c41-9ff7-f8f56bb383a4', 'Wireless Mouse', 'Mouse nirkabel untuk komputer', 150000, 25),
-    ('ab92c7f3-352f-4c41-9ff7-f8f56bb383a4', 'Mechanical Keyboard', DEFAULT, 450000, 10),
-    ('ab92c7f3-352f-4c41-9ff7-f8f56bb383a4', 'USB-C Hub', 'Hub USB-C dengan beberapa port', 275000, 15),
-    ('a3bf00e9-b848-498a-856d-80f5a595c40e', 'Casual T-Shirt', DEFAULT, 85000, 40),
-    ('a3bf00e9-b848-498a-856d-80f5a595c40e', 'Running Shoes', 'Sepatu untuk aktivitas olahraga', 550000, 12),
-    ('a3bf00e9-b848-498a-856d-80f5a595c40e', 'Backpack', 'Tas ransel untuk aktivitas sehari-hari', 220000, 20),
-    ('6d1921f6-d48a-4b5c-b467-90b2f64928eb', 'Desk Lamp', 'Lampu meja untuk ruang kerja', 175000, 18),
-    ('df4cdd61-f602-43e4-9995-9a57a6c1e6dd', 'Water Bottle', 'Botol minum untuk aktivitas olahraga', 65000, 30),
-    ('df4cdd61-f602-43e4-9995-9a57a6c1e6dd', 'Yoga Mat', 'Matras untuk latihan yoga', 130000, 14),
-    ('f728043b-85b4-4b79-9ff7-59f674380490', 'Clean Code', 'Buku tentang praktik pemrograman yang baik', 120000, 8);
+    ('e9a41c2f-25a5-42b8-bfc6-d44157efc8bb', 'Wireless Mouse', 'Mouse nirkabel untuk komputer', 150000, 25),
+    ('e9a41c2f-25a5-42b8-bfc6-d44157efc8bb', 'Mechanical Keyboard', DEFAULT, 450000, 10),
+    ('e9a41c2f-25a5-42b8-bfc6-d44157efc8bb', 'USB-C Hub', 'Hub USB-C dengan beberapa port', 275000, 15),
+    ('36673689-def0-4c1d-af83-625fe131f493', 'Casual T-Shirt', DEFAULT, 85000, 40),
+    ('36673689-def0-4c1d-af83-625fe131f493', 'Running Shoes', 'Sepatu untuk aktivitas olahraga', 550000, 12),
+    ('36673689-def0-4c1d-af83-625fe131f493', 'Backpack', 'Tas ransel untuk aktivitas sehari-hari', 220000, 20),
+    ('0bd0b0e6-e908-48e4-9030-c879102badb1', 'Desk Lamp', 'Lampu meja untuk ruang kerja', 175000, 18),
+    ('70ea5215-2919-4005-856b-f1137e970653', 'Water Bottle', 'Botol minum untuk aktivitas olahraga', 65000, 30),
+    ('70ea5215-2919-4005-856b-f1137e970653', 'Yoga Mat', 'Matras untuk latihan yoga', 130000, 14),
+    ('507cc454-20a3-4644-9e0b-f5b56bcce41b', 'Clean Code', 'Buku tentang praktik pemrograman yang baik', 120000, 8);
 
 -- Inserting data for orders
 INSERT INTO orders (
@@ -50,13 +50,13 @@ INSERT INTO orders (
     status
 )
 VALUES
-    ('211af239-6b24-4508-b41c-ad50e238a0de', 600000, 'delivered'),
-    ('11e2a8e0-b2b9-4231-bb71-75f71dbefb77', 85000, 'pending'),
-    ('37dc88ca-af76-4f77-b3a2-10017112bac2', 550000, 'shipped'),
-    ('211af239-6b24-4508-b41c-ad50e238a0de', 305000, 'processing'),
-    ('ae7c2859-c3af-432e-b039-b47e962bbf6e', 495000, 'delivered'),
-    ('9af9d6b3-044c-4c48-bac0-bfb9525ca95b', 120000, 'cancelled'),
-    ('11e2a8e0-b2b9-4231-bb71-75f71dbefb77', 260000, 'pending');
+    ('5e4284f7-16b2-4bf4-84f8-559a25bfa69e', 600000, 'delivered'),
+    ('eb038ee2-1e2c-45dd-8a7e-0e6ff7c10d5e', 85000, 'pending'),
+    ('90c10719-84b5-4308-892a-b2c5dabeb16f', 550000, 'shipped'),
+    ('5e4284f7-16b2-4bf4-84f8-559a25bfa69e', 305000, 'processing'),
+    ('71bdbe9a-4360-4bea-8a70-fafce84b94de', 495000, 'delivered'),
+    ('979813e2-5181-4f81-88bf-3d2383c04b76', 120000, 'cancelled'),
+    ('eb038ee2-1e2c-45dd-8a7e-0e6ff7c10d5e', 260000, 'pending');
 
 -- Inserting data for order_items
 INSERT INTO order_items (
@@ -66,14 +66,14 @@ INSERT INTO order_items (
     unit_price
 )
 VALUES
-    ('24343b64-0e56-4740-b88c-46dccf6f83d0', 'f51fcc7f-b083-47c7-9193-d0c75026a3c2', 1, 450000),
-    ('24343b64-0e56-4740-b88c-46dccf6f83d0', 'bef9ac82-385d-41f3-91d2-97a413eb610b', 1, 150000),
-    ('67c39366-9bd1-4112-8029-b9ba78e667e1', '863528a4-f6ae-4798-a957-e5d41c069fad', 1, 85000),
-    ('3cc3a776-901a-4d8f-8142-65d95a061692', 'ea6ec2f6-474c-434f-8de1-8ab79e498131', 1, 550000),
-    ('e9d6f735-5b91-4778-ab93-21eeb81736aa', 'af736dda-7525-4992-bd21-22326577bc77', 1, 175000),
-    ('e9d6f735-5b91-4778-ab93-21eeb81736aa', '1dc83d7c-b643-4d5d-96ba-b55cc2253094', 2, 65000),
-    ('455a423d-c729-4587-9f16-618af3db63e5', 'db24b44d-6f7c-45c6-bc7b-1f113390cadc', 1, 220000),
-    ('455a423d-c729-4587-9f16-618af3db63e5', 'f5e97cbb-07ab-4200-8819-7b61ce6cbce3', 1, 275000),
-    ('64186dc6-38c2-4ffa-8089-764a665e67a0', '950d3116-c1da-43ed-91af-bb37b97b4224', 1, 120000),
-    ('55ba6a00-fbb0-4a19-b694-03cf46ef3af5', 'bacc3015-9001-4b9e-a08f-f93ddd82ca23', 1, 130000),
-    ('55ba6a00-fbb0-4a19-b694-03cf46ef3af5', 'af736dda-7525-4992-bd21-22326577bc77', 1, 130000);
+    ('dba39083-fefa-411b-a957-23471c0251c7', '8d5a8147-bd6f-4515-863c-f7ee2b530f46', 1, 450000),
+    ('dba39083-fefa-411b-a957-23471c0251c7', '7f4682a1-0fb5-489a-8412-560d025dc287', 1, 150000),
+    ('86025f3d-b78c-4b77-bf84-cce46d0bd4b2', '80d84a5b-f791-4d29-96b0-76bc8fdbf751', 1, 85000),
+    ('446c5216-8675-49f4-b50c-86ddb0562afa', '0249ea4d-eced-4a55-9568-3d8ea7c5c630', 1, 550000),
+    ('6bbdd35d-1d9e-4e68-8bfc-efb5c1e04acc', 'cbbb8427-2b2e-4ca1-9ef0-9c768f658a8e', 1, 175000),
+    ('6bbdd35d-1d9e-4e68-8bfc-efb5c1e04acc', '866eb393-f85e-4c33-86eb-74a728fece36', 2, 65000),
+    ('8aa71427-606e-4bed-892b-5eff1c417d2d', 'c33e4c30-9339-410e-8f44-889431ec1472', 1, 220000),
+    ('8aa71427-606e-4bed-892b-5eff1c417d2d', 'a6759f91-d830-41f2-b0bc-18264906a93e', 1, 275000),
+    ('613edfe7-7eec-4137-b82e-39f60717cd4e', '93c72d0b-1217-4749-9c55-d1bf629094e5', 1, 120000),
+    ('4a4766dd-e75b-4c1c-b85d-c4caba3d6fee', '9da983c9-cc15-4716-9165-6bb4fbb1617b', 1, 130000),
+    ('4a4766dd-e75b-4c1c-b85d-c4caba3d6fee', 'cbbb8427-2b2e-4ca1-9ef0-9c768f658a8e', 1, 130000);
