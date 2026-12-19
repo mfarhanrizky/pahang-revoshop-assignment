@@ -16,7 +16,6 @@ migrate.init_app(app, db)
 import models
 from models import User
 
-
 # Hardcoded products
 products = [
     {"id": 1, "name": "Wireless Mouse", "price": 150000},
