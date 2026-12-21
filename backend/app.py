@@ -2,21 +2,26 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask, jsonify, request
-from werkzeug.security import generate_password_hash
+from flask import Flask
 from config import Config
-from extensions import db, migrate
+from extensions import db, migrate, jwt
+from models import User, Product, Order, OrderItem, Category
+from routes import user_bp, auth_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
+jwt.init_app(app)
 db.init_app(app)
 migrate.init_app(app, db)
 
-import models
-from models import User
+app.register_blueprint(auth_bp)
+app.register_blueprint(user_bp)
 
 
+@app.route("/")
+def home():
+    return "Database server running!"
 
 
 if __name__ == "__main__":

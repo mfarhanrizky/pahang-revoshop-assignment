@@ -11,7 +11,7 @@ class User(db.Model):
         default=uuid.uuid4,
         server_default=db.text("gen_random_uuid()"),
     )
-    username = db.Column("name", db.String(150), nullable=False)
+    name = db.Column("name", db.String(150), nullable=False)
     email = db.Column(db.String(255), nullable=False, unique=True)
     password_hash = db.Column(db.Text, nullable=False)
     created_at = db.Column(
