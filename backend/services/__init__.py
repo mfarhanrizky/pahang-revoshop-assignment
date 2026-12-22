@@ -10,3 +10,11 @@ from .user_service import (
     update_user,
     delete_user
 )
+
+from .category_service import (
+    get_all_category,
+    get_category_by_id,
+    create_category,
+    update_category,
+    delete_category
+)

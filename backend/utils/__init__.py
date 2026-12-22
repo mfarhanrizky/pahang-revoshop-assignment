@@ -6,7 +6,8 @@ from .helpers import (
 )
 
 from .serializers import (
-    serialize_user
+    serialize_user,
+    serialize_category
 )
 
 from .validators import (
