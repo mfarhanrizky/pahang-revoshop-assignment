@@ -10,7 +10,7 @@ Untuk proses pengerjaan dan pengelolaan database, digunakan **Visual Studio Code
 
 **1. PostgreSQL Version**
 
-![PostgreSQL Version](PostgreSQL%20Version.png)
+![PostgreSQL Version](/docs/checkpoint-1/PostgreSQL%20Version.png)
 
 **2. Superuser and Password Configuration Connection Verification**
 
@@ -18,11 +18,11 @@ Untuk proses pengerjaan dan pengelolaan database, digunakan **Visual Studio Code
 psql -U postgres -h localhost -p 1111 -d postgres -W -c "SELECT version(); SELECT current_user, current_database(), inet_server_addr(), inet_server_port();"
 ```
 
-![Superuser and Password](Superuser%20%26%20Password.png)
+![Superuser and Password](/docs/checkpoint-1/Superuser%20%26%20Password.png)
 
 **3. Database List & ERD DB (VS Code PostgreSQL Extension)**
 
-![Database List & ERD DB](Database%20List%20%26%20ERD%20DB.png)
+![Database List & ERD DB](/docs/checkpoint-1/Database%20List%20%26%20ERD%20DB.png)
 
 Verifikasi tersebut memastikan bahwa PostgreSQL berjalan dengan baik menggunakan pengguna `postgres` pada port `1111`, serta lingkungan kerja di VS Code dengan ekstensi PostgreSQL sudah terhubung dan siap digunakan.
 
@@ -445,15 +445,15 @@ Pengujian endpoint dilakukan menggunakan Postman, sedangkan verifikasi struktur 
 
 **1. Register User – POST `/users`**
 
-![POST user](POST%20user.png)
+![POST user](/docs/checkpoint-2/POST%20user.png)
 
 **2. Retrieve All Users – GET `/users`**
 
-![GET users](GET%20users.png)
+![GET users](/docs/checkpoint-2/GET%20users.png)
 
 **3. Retrieve User by ID – GET `/users/<user_id>`**
 
-![GET user by id](GET%20user%20by%20id.png)
+![GET user by id](/docs/checkpoint-2/GET%20user%20by%20id.png)
 
 ### pgAdmin Database Verification
 
@@ -461,13 +461,13 @@ Pengujian endpoint dilakukan menggunakan Postman, sedangkan verifikasi struktur 
 
 Verifikasi dilakukan untuk memastikan kolom `role` sudah berhasil ditambahkan dan data pengguna yang sudah ada tetap tersimpan.
 
-![pgAdmin users](pgadmin4-users.png)
+![pgAdmin users](/docs/checkpoint-2/pgadmin4-users.png)
 
 **2. Order Items – Many-to-Many Relationship Verification**
 
 Verifikasi dilakukan untuk memastikan satu pesanan dapat memiliki beberapa produk melalui association table `order_items`.
 
-![pgAdmin order items](pgadmin4-order-items.png)
+![pgAdmin order items](/docs/checkpoint-2/pgadmin4-order-items.png)
 
 ## Implementation Notes
 
