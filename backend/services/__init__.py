@@ -18,3 +18,11 @@ from .category_service import (
     update_category,
     delete_category
 )
+
+from .product_service import (
+    get_all_product,
+    get_product_by_id,
+    create_product,
+    update_product,
+    delete_product
+)

@@ -7,11 +7,21 @@ from .helpers import (
 
 from .serializers import (
     serialize_user,
-    serialize_category
+    serialize_category,
+    serialize_product
 )
 
 from .validators import (
-    is_valid_email
+    is_valid_email,
+    validate_description,
+    validate_email,
+    validate_name,
+    validate_price,
+    validate_quantity,
+    validate_status,
+    validate_stock,
+    validate_total_price,
+    validate_unit_price
 )
 
 from .decorators import (

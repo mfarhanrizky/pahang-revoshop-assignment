@@ -12,7 +12,7 @@ class Config:
         username=os.getenv("DB_USERNAME"),
         password=os.getenv("DB_PASSWORD"),
         host=os.getenv("DB_HOST"),
-        port=os.getenv("DB_PORT"),
+        port=int(os.getenv("DB_PORT")) if os.getenv("DB_PORT") else None,
         database=os.getenv("DB_NAME")
     )
 
@@ -23,3 +23,5 @@ class Config:
         raise RuntimeError("JWT_SECRET_KEY not registered!")
     
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+    
+    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() == "true"

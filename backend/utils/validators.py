@@ -1,5 +1,6 @@
 import re
 import math
+from decimal import Decimal
 
 EMAIL_PATTERN = re.compile(
     r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$"
@@ -18,11 +19,34 @@ def is_valid_email(email):
     return isinstance(email, str) and EMAIL_PATTERN.fullmatch(email) is not None
 
 
-def _validate_non_negative_number(number):
-    if isinstance(number, bool) or not isinstance(number, (int, float)):
-        return False
 
-    return math.isfinite(number) and number >= 0
+def _validate_non_negative_number(value, field_name):
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ValueError(f"{field_name} must be a valid number!")
+
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError(f"{field_name} must be a finite number!")
+
+    if isinstance(value, Decimal) and not value.is_finite():
+        raise ValueError(f"{field_name} must be a finite number!")
+
+    decimal_value = Decimal(str(value))
+
+    if decimal_value < 0:
+        raise ValueError(f"{field_name} cannot be negative!")
+
+    if decimal_value.as_tuple().exponent < -2:
+        raise ValueError(
+            f"{field_name} cannot have more than 2 decimal places!"
+        )
+
+    max_value = Decimal("9999999999.99")
+
+    if decimal_value > max_value:
+        raise ValueError(f"{field_name} exceeds the maximum value!")
+
+    return value
+
 
 
 def validate_name(name):
@@ -46,27 +70,15 @@ def validate_description(description):
 
 
 def validate_price(price):
-    validate = _validate_non_negative_number(price)
-    if not validate:
-        raise ValueError("Price must be a non-negative number!")
-    
-    return price
+    return _validate_non_negative_number(price, "Price")
 
 
 def validate_total_price(total_price):
-    validate = _validate_non_negative_number(total_price)
-    if not validate:
-        raise ValueError("Total price must be a non-negative number!")
-    
-    return total_price
+    return _validate_non_negative_number(total_price, "Total price")
 
 
 def validate_unit_price(unit_price):
-    validate = _validate_non_negative_number(unit_price)
-    if not validate:
-        raise ValueError("Unit price must be a non-negative number!")
-    
-    return unit_price
+    return _validate_non_negative_number(unit_price, "Unit price")
     
 
 def validate_stock(stock):
