@@ -13,7 +13,8 @@ def serialize_category(category):
         "id": str(category.id),
         "name": category.name,
         "description": category.description,
-        "created_at": category.created_at.isoformat() if category.created_at else None
+        "created_at": category.created_at.isoformat() if category.created_at else None,
+        "products": [serialize_product(product) for product in category.products]
     }
     
 
