@@ -27,3 +27,25 @@ def serialize_product(product):
         "stock": int(product.stock),
         "created_at": product.created_at.isoformat() if product.created_at else None
     }
+
+
+def serialize_order(order):
+    return {
+        "id": str(order.id),
+        "user_id": str(order.user_id),
+        "total_price": float(order.total_price) if order.total_price is not None else None,
+        "status": order.status,
+        "ordered_at": order.ordered_at.isoformat() if order.ordered_at else None,
+        "items": [serialize_order_item(order_item) for order_item in order.order_items]
+    }
+
+
+def serialize_order_item(order_item):
+    return {
+        "id": str(order_item.id),
+        "order_id": str(order_item.order_id),
+        "product_id": str(order_item.product_id),
+        "quantity": int(order_item.quantity) if order_item.quantity is not None else None,
+        "unit_price": float(order_item.unit_price) if order_item.unit_price is not None else None,
+        "product": serialize_product(order_item.product) if order_item.product else None
+    }
