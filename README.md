@@ -479,3 +479,480 @@ Verifikasi dilakukan untuk memastikan satu pesanan dapat memiliki beberapa produ
 - `order_items` merupakan association table untuk relasi many-to-many antara pesanan dan produk.
 - Database migration digunakan untuk memperbarui schema tanpa menghapus data pengguna yang sudah ada.
 - Implementasi API pada checkpoint ini berfokus pada registrasi dan pengambilan data pengguna, bukan full CRUD untuk seluruh resource.
+
+
+---
+
+# Checkpoint 3 – Modular Backend API, Authentication, Testing & Load Testing
+
+Checkpoint 3 mengembangkan backend REVOSHOP dari implementasi awal menjadi REST API modular penuh dengan autentikasi JWT, *role-based access control* (RBAC), validasi input dan integritas transaksi PostgreSQL, *unit testing* otomatis menggunakan `pytest`, pengujian manual seluruh endpoint di Postman, verifikasi database di pgAdmin 4, serta simulasi *load testing* 50–200 *virtual users* (VUs).
+
+## Tech Stack
+
+- **Python** – Bahasa pemrograman backend.
+- **Flask (`3.1.3`)** – Web framework REST API berbasis *Blueprints*.
+- **Flask-SQLAlchemy (`3.1.1`) / SQLAlchemy (`2.1.10`)** – ORM untuk PostgreSQL.
+- **Flask-Migrate (`4.1.0`) / Alembic (`1.20.1`)** – Manajemen migrasi skema database.
+- **Flask-JWT-Extended (`4.7.4`) / PyJWT (`2.15.1`)** – Autentikasi JSON Web Token (masa aktif 1 jam).
+- **Werkzeug (`3.1.9`)** – Hashing dan verifikasi password.
+- **psycopg2-binary (`2.9.13`)** – Driver PostgreSQL untuk Python.
+- **python-dotenv (`1.2.4`)** – Pemuatan konfigurasi environment dari file `.env`.
+- **pytest (`9.2.0`)** – Framework *unit testing* otomatis.
+- **PostgreSQL 19.0 & pgAdmin 4** – Relational database dan verifikasi data/migrasi.
+- **Postman Desktop** – Pengujian fungsional API (manual) dan *load testing* (tab *Performance*).
+
+## Project Structure
+
+Struktur utama project pada Checkpoint 3 telah dipisah secara modular ke dalam layer `models/`, `routes/`, `services/`, `utils/`, dan `tests/`:
+
+```text
+REVOSHOP/
+├── backend/
+│   ├── app.py
+│   ├── config.py
+│   ├── extensions.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   ├── database/
+│   │   ├── queries.sql
+│   │   ├── schema.sql
+│   │   └── seed.sql
+│   ├── migrations/
+│   │   ├── alembic.ini
+│   │   ├── env.py
+│   │   ├── script.py.mako
+│   │   └── versions/
+│   │       └── 75bb3fdd2adf_initial_schema.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── category.py
+│   │   ├── order.py
+│   │   ├── order_item.py
+│   │   ├── product.py
+│   │   └── user.py
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── auth_routes.py
+│   │   ├── category_routes.py
+│   │   ├── order_item_routes.py
+│   │   ├── order_routes.py
+│   │   ├── product_routes.py
+│   │   └── user_routes.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── auth_service.py
+│   │   ├── category_service.py
+│   │   ├── order_item_service.py
+│   │   ├── order_service.py
+│   │   ├── product_service.py
+│   │   └── user_service.py
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   └── test_categories.py
+│   └── utils/
+│       ├── __init__.py
+│       ├── decorators.py
+│       ├── helpers.py
+│       ├── serializers.py
+│       └── validators.py
+├── docs/
+│   ├── checkpoint-1/
+│   ├── checkpoint-2/
+│   └── checkpoint-3/
+│       ├── Auth/
+│       ├── Categories/
+│       ├── Load Test/
+│       ├── Order Items/
+│       ├── Orders/
+│       ├── pgAdmin 4/
+│       ├── Products/
+│       ├── pytest/
+│       ├── RBAC/
+│       └── Users/
+└── README.md
+```
+
+## Architecture & Configuration
+
+- **Separation of Concerns:** Endpoint HTTP didefinisikan di `routes/` (*Blueprints*), logika bisnis dan transaksi database dipisah ke `services/`, model ORM dipecah per entitas di `models/`, serta helper, serializer, validator, dan decorator RBAC dipusatkan di `utils/`.
+- **Response Format Konsisten:**
+  - Sukses (data): `{"status": "success", "data": ...}`
+  - Sukses (hapus): `{"status": "success", "message": "..."}`
+  - Error: `{"status": "error", "message": "..."}`
+- **Database Migration (`75bb3fdd2adf`):** Migrasi sebelumnya digantikan dengan `75bb3fdd2adf_initial_schema.py` yang mendefinisikan seluruh skema 5 tabel (`categories`, `users`, `orders`, `products`, `order_items`) lengkap dengan `UUID` default `gen_random_uuid()`, `TIMESTAMPTZ`, `CHECK` constraints, `UNIQUE (order_id, product_id)`, dan referential actions (`ON UPDATE CASCADE`, `ON DELETE RESTRICT` / `CASCADE`).
+- **Environment Variables (`backend/.env.example`):**
+
+```env
+DB_USERNAME=postgres
+DB_PASSWORD=(your_password)
+DB_HOST=localhost
+DB_PORT=1111
+DB_NAME=revoshop_db
+JWT_SECRET_KEY=(your_token)
+FLASK_DEBUG=True
+```
+
+Aplikasi akan melempar `RuntimeError("JWT_SECRET_KEY not registered!")` apabila `JWT_SECRET_KEY` tidak disetel. `JWT_ACCESS_TOKEN_EXPIRES` disetel ke `1 jam` (`timedelta(hours=1)`).
+
+## Setup & Running Locally
+
+Dari direktori `REVOSHOP/backend` (Windows PowerShell):
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+# Sesuaikan DB_PASSWORD dan JWT_SECRET_KEY di file .env
+flask --app app db upgrade
+python app.py
+```
+
+Server berjalan secara default di `http://127.0.0.1:5000`. Endpoint `GET /` mengembalikan `"Server is running!"`.
+
+## Authentication, Authorization (RBAC) & Business Rules
+
+- **JWT Auth:** Token dikirim melalui header `Authorization: Bearer <access_token>` dan menyimpan `identity` (`user.id`) serta `additional_claims={"role": user.role}`.
+- **Role Default:** Registrasi publik (`POST /auth/register`) maupun pembuatan user oleh admin (`POST /users`) selalu menetapkan `role='customer'`; field `role` pada request body diabaikan untuk mencegah *privilege escalation*.
+- **Decorator `@admin_required` (`utils/decorators.py`):** Memverifikasi JWT, mengambil ulang user dari database (`404` jika user sudah dihapus), dan menolak akses non-admin dengan `403 Admin access required`.
+- **Ownership Check:** Pada endpoint `/users/<user_id>`, `/orders`, dan `/orders/<order_id>/items`, *customer* hanya dapat mengakses/mengubah data miliknya sendiri (`403 You are not authorized` jika mencoba mengakses resource user lain), sedangkan *admin* memiliki akses penuh.
+- **Partial Update (`_UNSET` sentinel):** Pada `PUT /categories/<id>` dan `PUT /products/<id>`, field `description` yang tidak dikirim tetap dipertahankan (tidak tertimpa `null`).
+- **Transaksi & Row Locking (`with_for_update()`):**
+  - `POST /orders` mengurutkan `product_id` sebelum mengunci baris produk untuk mengurangi risiko *deadlock*, memvalidasi stok, mengurangi `stock`, menyimpan snapshot `unit_price`, dan menghitung `total_price` menggunakan `Decimal`.
+  - Penambahan, pembaruan (termasuk pergantian produk), dan penghapusan item pada `order_items` hanya diizinkan saat status order masih `pending` (selain itu mengembalikan `409 Conflict`), menyesuaikan selisih stok produk, dan menghitung ulang `total_price` lewat `COALESCE(SUM(quantity * unit_price), 0)`.
+  - `DELETE /orders/<id>` hanya mengizinkan penghapusan order berstatus `pending` sambil mengembalikan stok produk dan melakukan *cascade delete* pada `order_items`; order non-`pending` ditolak dengan `409 Conflict`.
+- **Deletion Guards (`RESTRICT`):**
+  - User yang masih memiliki `orders` tidak dapat dihapus (`400`).
+  - Category yang masih memiliki `products` tidak dapat dihapus (`400`).
+  - Product yang masih dirujuk oleh `order_items` tidak dapat dihapus (`400`).
+
+## API Endpoints
+
+### Health Check
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/` | Public | Mengecek status server (`"Server is running!"`). |
+
+### Auth (`/auth`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `POST` | `/auth/register` | Public | Registrasi akun baru (`role` otomatis `customer`, password di-hash). | `201`, `400` |
+| `POST` | `/auth/login` | Public | Login dan mengembalikan `access_token` JWT serta data user. | `200`, `400` |
+| `GET` | `/auth/me` | JWT | Mengambil profil user yang sedang login. | `200`, `400`, `401`, `404` |
+
+### Users (`/users`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `GET` | `/users` | Admin | Menampilkan seluruh user (diurutkan berdasarkan `name` asc). | `200`, `401`, `403`, `404` |
+| `GET` | `/users/<user_id>` | Owner / Admin | Menampilkan detail user berdasarkan UUID. | `200`, `400`, `401`, `403`, `404` |
+| `POST` | `/users` | Admin | Membuat akun user baru (`role` otomatis `customer`). | `201`, `400`, `401`, `403` |
+| `PUT` | `/users/<user_id>` | Owner / Admin | Memperbarui `name`, `email`, dan/atau `password`. | `200`, `400`, `401`, `403`, `404` |
+| `DELETE` | `/users/<user_id>` | Owner / Admin | Menghapus user (ditolak jika masih memiliki order). | `200`, `400`, `401`, `403`, `404` |
+
+### Categories (`/categories`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `GET` | `/categories` | Public | Menampilkan seluruh kategori beserta daftar `products`. | `200` |
+| `GET` | `/categories/<category_id>` | Public | Menampilkan detail kategori beserta daftar `products`. | `200`, `400`, `404` |
+| `POST` | `/categories` | Admin | Membuat kategori baru (nama unik, maks. 150 karakter). | `201`, `400`, `401`, `403` |
+| `PUT` | `/categories/<category_id>` | Admin | Memperbarui kategori (`description` dipertahankan jika tidak dikirim). | `200`, `400`, `401`, `403`, `404` |
+| `DELETE` | `/categories/<category_id>` | Admin | Menghapus kategori (ditolak jika masih memiliki produk). | `200`, `400`, `401`, `403`, `404` |
+
+### Products (`/products`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `GET` | `/products` | Public | Menampilkan seluruh produk (`name` asc, `id` asc). | `200` |
+| `GET` | `/products/<product_id>` | Public | Menampilkan detail produk berdasarkan UUID. | `200`, `400`, `404` |
+| `POST` | `/products` | Admin | Membuat produk baru (`price` ≥ 0, maks. 2 desimal & `9999999999.99`; `stock` int ≥ 0). | `201`, `400`, `401`, `403` |
+| `PUT` | `/products/<product_id>` | Admin | Memperbarui produk (`description` dipertahankan jika tidak dikirim). | `200`, `400`, `401`, `403`, `404` |
+| `DELETE` | `/products/<product_id>` | Admin | Menghapus produk (ditolak jika masih ada di `order_items`). | `200`, `400`, `401`, `403`, `404` |
+
+### Orders (`/orders`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `GET` | `/orders` | JWT | Admin melihat semua order; customer hanya melihat order miliknya (`ordered_at` desc). | `200`, `401`, `404` |
+| `GET` | `/orders/<order_id>` | Owner / Admin | Menampilkan detail order beserta `items`. | `200`, `400`, `401`, `403`, `404` |
+| `POST` | `/orders` | JWT | Membuat order baru (`pending`), mengunci & mengurangi stok, snapshot `unit_price`. | `201`, `400`, `401`, `404` |
+| `PUT` | `/orders/<order_id>` | Admin | Memperbarui status (`pending`, `processing`, `shipped`, `delivered`, `cancelled`). | `200`, `400`, `401`, `403`, `404` |
+| `DELETE` | `/orders/<order_id>` | Admin | Menghapus order `pending` dan mengembalikan stok (`409` jika non-`pending`). | `200`, `400`, `401`, `403`, `404`, `409` |
+
+### Order Items (`/orders/order-items` & `/orders/<order_id>/items`)
+
+| Method | Endpoint | Access | Description | Status Codes |
+|---|---|---|---|---|
+| `GET` | `/orders/order-items` | Admin | Menampilkan seluruh record `order_items`. | `200`, `401`, `403` |
+| `GET` | `/orders/<order_id>/items` | Owner / Admin | Menampilkan seluruh item dalam satu order. | `200`, `400`, `401`, `403`, `404` |
+| `GET` | `/orders/<order_id>/items/<order_item_id>` | Owner / Admin | Menampilkan detail satu order item (memvalidasi kesesuaian `order_id`). | `200`, `400`, `401`, `403`, `404` |
+| `POST` | `/orders/<order_id>/items` | Owner / Admin | Menambah item ke order `pending`, mengurangi stok & hitung ulang total (`409` jika non-`pending`). | `201`, `400`, `401`, `403`, `404`, `409` |
+| `PUT` | `/orders/<order_id>/items/<order_item_id>` | Owner / Admin | Mengubah `quantity` atau menukar produk pada order `pending` (`409` jika non-`pending`). | `200`, `400`, `401`, `403`, `404`, `409` |
+| `DELETE` | `/orders/<order_id>/items/<order_item_id>` | Owner / Admin | Menghapus item dari order `pending`, mengembalikan stok & hitung ulang total (`409` jika non-`pending`). | `200`, `400`, `401`, `403`, `404`, `409` |
+
+## Unit Testing (`pytest`)
+
+Pengujian otomatis saat ini difokuskan pada modul **Categories CRUD** (`backend/tests/test_categories.py`) menggunakan database PostgreSQL terpisah (`revoshop_test_db`). `conftest.py` memiliki pengaman eksplisit agar `pytest` tidak pernah dijalankan pada database utama `revoshop_db`, dan setiap test membuat lalu menghapus tabel secara terisolasi.
+
+**Cakupan (`25` test cases):**
+- `GET /categories` (kosong, terurut alfabetis, field `created_at` & `products`)
+- `GET /categories/<id>` (detail beserta relasi `products`, `404` tidak ditemukan, `400` UUID tidak valid)
+- `POST /categories` (sukses & trim spasi, `401` tanpa token, `403` customer, validasi nama kosong / duplikat / >150 karakter)
+- `PUT /categories/<id>` (update penuh, partial update mempertahankan `description`, `401`, `403`, `404`, UUID invalid, nama kosong / duplikat)
+- `DELETE /categories/<id>` (sukses, `401`, `403`, `404`, UUID invalid, terblokir `400` jika masih memiliki produk)
+
+**Cara menjalankan:**
+
+1. Pastikan database `revoshop_test_db` sudah dibuat di PostgreSQL lokal (port `1111`).
+2. Dari folder `REVOSHOP/backend` (`venv` aktif):
+
+```powershell
+pytest -v
+```
+
+**Hasil:** `25 passed in 10.24s` (0 warning).
+
+![pytest Category CRUD](/docs/checkpoint-3/pytest/test_categories.png)
+
+## Load Testing (Postman Performance Tab)
+
+### Lingkungan Pengujian
+
+- **Host:** Lokal satu mesin (`127.0.0.1:5000`), dijalankan dengan Postman Desktop (*Performance tab*), Flask development server (`python app.py`, `FLASK_DEBUG=True`), dan PostgreSQL 19.0 lokal (port `1111`) berjalan bersamaan pada perangkat yang sama.
+- **Endpoint yang diuji:** *Read-only hot path* publik — `GET /categories` (`LT Categories`) dan `GET /products` (`LT Products`), dipilih agar merepresentasikan trafik browsing utama tanpa mengotori `revoshop_db` dengan data dummy.
+
+### Ringkasan Hasil Pengujian
+
+| Metrik | Run #1 (`50 VUs`, Fixed 1 menit) | Run #2 (`100 VUs`, Fixed 1 menit) | Run #3 (`200 VUs`, Ramp up 1 menit) |
+|---|---:|---:|---:|
+| **Total Requests Sent** | 4,734 | 4,400 | 7,430 |
+| **Requests / Second** | 76.96 | 70.59 | 119.67 *(termasuk error)* |
+| **Avg. Response Time** | 612.11 ms | 1.31 s | 846.11 ms |
+| **P90 / P95 / P99** | 745.05 ms / 798.12 ms / 1.04 s | 1.63 s / 1.74 s / 2.02 s | 1.41 s / 1.47 s / 1.59 s |
+| **Error %** | 0.00% | 0.00% | 24.83% *(1,845 / 7,430)* |
+| **Failure % (assertions)** | 0.00% | 0.00% | 0.00% |
+| **Peak CPU % / Memory %** | 76.7% / 83.1% | - | 71.4% / 56.2% |
+
+### Breakdown per Endpoint
+
+| Endpoint | Run | Total Requests | RPS | Error % | Avg (ms) | Min (ms) | Max (ms) | P90 (ms) | P95 (ms) | P99 (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `GET LT Categories` | #1 (`50 VUs`, Fixed) | 2,384 | 38.76 | 0.00% | 640.27 | 97.80 | 1,666.45 | 765.59 | 836.77 | 1,423.58 |
+| `GET LT Products` | #1 (`50 VUs`, Fixed) | 2,350 | 38.20 | 0.00% | 583.53 | 79.40 | 1,068.90 | 716.31 | 767.84 | 920.46 |
+| `GET LT Categories` | #2 (`100 VUs`, Fixed) | 2,210 | 35.45 | 0.00% | 1,343.44 | 209.40 | 2,494.00 | 1,686.57 | 1,800.11 | 2,204.69 |
+| `GET LT Products` | #2 (`100 VUs`, Fixed) | 2,190 | 35.13 | 0.00% | 1,273.99 | 149.15 | 1,886.81 | 1,575.80 | 1,670.67 | 1,796.58 |
+| `GET LT Categories` | #3 (`200 VUs`, Ramp up) | 3,765 | 60.64 | 25.31% | 855.62 | 0.01 | 1,911.70 | 1,422.84 | 1,494.32 | 1,608.16 |
+| `GET LT Products` | #3 (`200 VUs`, Ramp up) | 3,665 | 59.03 | 24.34% | 836.35 | 0.01 | 1,693.97 | 1,385.71 | 1,450.43 | 1,551.34 |
+
+### Rincian Error (Run #3 – `200 VUs` Ramp up)
+
+- **`ECONNREFUSED Error`:** `1,840` request (`953` pada `GET LT Categories`, `887` pada `GET LT Products`).
+- **`ERR_NO_RESPONSE_BEFORE_RUN_END`:** `5` request (seluruhnya pada `GET LT Products` yang masih diproses saat durasi 1 menit berakhir).
+
+### Analisa Temuan
+
+1. **Stabil di `50 VUs`:** Seluruh `4,734` request berhasil tanpa error (`0.00%`), meskipun resource laptop sudah tinggi (`Peak CPU` `76.7%`, `Peak Memory` `83.1%`) karena Postman, Flask, dan PostgreSQL berbagi mesin yang sama.
+2. **Titik jenuh (*saturation*) di `100 VUs`:** Seluruh `4,400` request masih berhasil (`0.00%` error), namun menggandakan VU dari `50` ke `100` tidak menaikkan throughput — RPS justru turun sekitar **8,3%** (`76.96` → `70.59`), sementara rata-rata latensi naik **>2×** (`612.11 ms` → `1.31 s`) dan `P99` mendekati dua kali lipat (`1.04 s` → `2.02 s`). Ini menandakan server sudah mencapai kapasitas efektif sekitar ~`70–77 req/s` pada kondisi dev server lokal.
+3. **Dampak query relasi di `/categories`:** Di beban tanpa error, `GET /categories` konsisten lebih lambat dari `GET /products` — rata-rata **+9,7%** (`640.27 ms` vs `583.53 ms`, `P99` **+55%**) di `50 VUs`, dan rata-rata **+5,5%** (`1,343.44 ms` vs `1,273.99 ms`, `P99` **+22,7%**) di `100 VUs`. Penyebabnya karena `serialize_category()` mengakses relasi `category.products` untuk setiap kategori tanpa *eager loading* (*N+1 query*).
+4. **Breaking point di Run #3 (`200 VUs` Ramp up):** Server tetap memproses `5,585` request sukses (~`75,17%`), namun mulai sekitar `16:22:11` (tepat setelah melewati kisaran kapasitas `100–120 VUs`) antrean koneksi TCP pada Flask dev server penuh sehingga muncul `ECONNREFUSED` di `0.01 ms`. Penolakan instan ini membuat `Avg. response time` tampak turun sementara dan angka `RPS` tampak naik di grafik setelah `16:22:11`, padahal sebagian trafik gagal terhubung.
+
+### Bukti Load Test
+
+**1. Fixed Profile – `50 VUs` (1 menit)**
+
+![Load Test 50 VUs Fixed](/docs/checkpoint-3/Load%20Test/load-test-fixed-50vu.png)
+
+**2. Fixed Profile – `100 VUs` (1 menit)**
+
+![Load Test 100 VUs Fixed](/docs/checkpoint-3/Load%20Test/load-test-fixed-100vu.png)
+
+**3. Ramp Up Profile – `200 VUs` (1 menit) – Summary**
+
+![Load Test 200 VUs Ramp Up Summary](/docs/checkpoint-3/Load%20Test/load-test-rampup-200VU-summary.png)
+
+**4. Ramp Up Profile – `200 VUs` (1 menit) – Errors**
+
+![Load Test 200 VUs Ramp Up Errors](/docs/checkpoint-3/Load%20Test/load-test-rampup-200VU-errors.png)
+
+## Manual API Testing Evidence (Postman)
+
+### Auth
+
+**1. `POST /auth/register`**
+
+![POST auth register](/docs/checkpoint-3/Auth/POST/register.png)
+
+**2. `POST /auth/login` (Admin)**
+
+![POST auth login admin](/docs/checkpoint-3/Auth/POST/login%28admin%29.png)
+
+**3. `POST /auth/login` (Customer)**
+
+![POST auth login customer](/docs/checkpoint-3/Auth/POST/login%28customer%29.png)
+
+**4. `GET /auth/me`**
+
+![GET auth me](/docs/checkpoint-3/Auth/GET/me.png)
+
+### Users
+
+**1. `POST /users` (Admin)**
+
+![POST user admin](/docs/checkpoint-3/Users/POST/user%28admin%29.png)
+
+**2. `GET /users` (Admin)**
+
+![GET all users admin](/docs/checkpoint-3/Users/GET/all-users%28admin%29.png)
+
+**3. `GET /users/<user_id>` (Customer)**
+
+![GET user by id customer](/docs/checkpoint-3/Users/GET/user-by-id%28customer%29.png)
+
+**4. `PUT /users/<user_id>`**
+
+![PUT user by id](/docs/checkpoint-3/Users/PUT/user-by-id.png)
+
+**5. `DELETE /users/<user_id>`**
+
+![DELETE user by id](/docs/checkpoint-3/Users/DELETE/delete-by-id.png)
+
+### Categories
+
+**1. `POST /categories` (Admin)**
+
+![POST category admin](/docs/checkpoint-3/Categories/POST/category%28admin%29.png)
+
+**2. `GET /categories`**
+
+![GET all categories](/docs/checkpoint-3/Categories/GET/all-categories.png)
+
+**3. `GET /categories/<category_id>` (beserta relasi `products`)**
+
+![GET category by id](/docs/checkpoint-3/Categories/GET/category-by-id.png)
+
+**4. `PUT /categories/<category_id>` (Admin)**
+
+![PUT category by id admin](/docs/checkpoint-3/Categories/PUT/category-by-id%28admin%29.png)
+
+**5. `DELETE /categories/<category_id>` (Admin)**
+
+![DELETE category by id admin](/docs/checkpoint-3/Categories/DELETE/category-by-id%28admin%29.png)
+
+### Products
+
+**1. `POST /products` (Admin)**
+
+![POST product admin](/docs/checkpoint-3/Products/POST/product%28admin%29.png)
+
+**2. `GET /products`**
+
+![GET all products](/docs/checkpoint-3/Products/GET/all-products.png)
+
+**3. `GET /products/<product_id>`**
+
+![GET product by id](/docs/checkpoint-3/Products/GET/product-by-id.png)
+
+**4. `PUT /products/<product_id>` (Admin)**
+
+![PUT product by id admin](/docs/checkpoint-3/Products/PUT/product-by-id%28admin%29.png)
+
+**5. `DELETE /products/<product_id>` (Admin)**
+
+![DELETE product by id admin](/docs/checkpoint-3/Products/DELETE/product-by-id%28admin%29.png)
+
+### Orders
+
+**1. `POST /orders` (Customer Authorized)**
+
+![POST order customer](/docs/checkpoint-3/Orders/POST/order%28cust-authz%29.png)
+
+**2. `POST /orders` – Insufficient Stock Guard**
+
+![POST order insufficient stock](/docs/checkpoint-3/Orders/POST/order-insufficientstock%28cust-authz%29.png)
+
+**3. `GET /orders` (Admin)**
+
+![GET all orders admin](/docs/checkpoint-3/Orders/GET/all-orders%28admin%29.png)
+
+**4. `GET /orders` (Customer Authorized)**
+
+![GET orders customer](/docs/checkpoint-3/Orders/GET/orders%28cust-authz%29.png)
+
+**5. `PUT /orders/<order_id>` (Admin)**
+
+![PUT order by id admin](/docs/checkpoint-3/Orders/PUT/order-by-id%28admin%29.png)
+
+**6. `DELETE /orders/<order_id>` – Pending Order (berhasil & stok dikembalikan)**
+
+![DELETE pending order](/docs/checkpoint-3/Orders/DELETE/order-pending.png)
+
+**7. `DELETE /orders/<order_id>` – Non-Pending Order (`409 Conflict`)**
+
+![DELETE non-pending order](/docs/checkpoint-3/Orders/DELETE/order-nonpending.png)
+
+### Order Items
+
+**1. `GET /orders/order-items` (Admin)**
+
+![GET all order items admin](/docs/checkpoint-3/Order%20Items/GET/all-order-items%28admin%29.png)
+
+**2. `GET /orders/<order_id>/items` (Customer Authorized)**
+
+![GET order items customer](/docs/checkpoint-3/Order%20Items/GET/order-items%28cust-authz%29.png)
+
+**3. `POST /orders/<order_id>/items`**
+
+![POST order item by order id](/docs/checkpoint-3/Order%20Items/POST/order-item-by-order-id.png)
+
+**4. `PUT /orders/<order_id>/items/<order_item_id>`**
+
+![PUT order item by id](/docs/checkpoint-3/Order%20Items/PUT/order-item-by-id.png)
+
+**5. `DELETE /orders/<order_id>/items/<order_item_id>`**
+
+![DELETE order item by id](/docs/checkpoint-3/Order%20Items/DELETE/order-item-by-id.png)
+
+### RBAC Verification
+
+**Akses ditolak (`403`) menggunakan token user yang berbeda**
+
+![RBAC different token user](/docs/checkpoint-3/RBAC/different-token-user.png)
+
+## Database Verification (pgAdmin 4)
+
+**1. Alembic Migration Version (`75bb3fdd2adf`)**
+
+![pgAdmin alembic_version](/docs/checkpoint-3/pgAdmin%204/alembic_version.png)
+
+**2. Tabel `users`**
+
+![pgAdmin users](/docs/checkpoint-3/pgAdmin%204/users.png)
+
+**3. Tabel `categories`**
+
+![pgAdmin categories](/docs/checkpoint-3/pgAdmin%204/categories.png)
+
+**4. Tabel `products`**
+
+![pgAdmin products](/docs/checkpoint-3/pgAdmin%204/products.png)
+
+**5. Tabel `orders`**
+
+![pgAdmin orders](/docs/checkpoint-3/pgAdmin%204/orders.png)
+
+**6. Tabel `order_items`**
+
+![pgAdmin order_items](/docs/checkpoint-3/pgAdmin%204/order_items.png)
+
+## Known Notes & Next Improvements
+
+- **Deployment Readiness:** Mengganti built-in Flask development server (`FLASK_DEBUG=True`) dengan WSGI server produksi seperti **Gunicorn** (multi-worker) serta menyetel konfigurasi *connection pool* SQLAlchemy (`SQLALCHEMY_ENGINE_OPTIONS`).
+- **Optimasi Query:** Menambahkan *eager loading* (`selectinload(Category.products)`) pada query `GET /categories` untuk menghilangkan pola *N+1 query*.
+- **Konsistensi Kode Kecil:**
+  - `POST /auth/login` saat ini mengembalikan `400` untuk kredensial salah karena mengikuti blok `except ValueError` (dapat disesuaikan ke `401 Unauthorized`).
+  - `GET /orders/<order_id>/items/<order_item_id>` memiliki pesan minor `"Order items not found"` (bentuk jamak).
+  - Menambahkan rollback eksplisit pada `except ValueError` di `create_order()` setelah `db.session.flush()`.
+- **Perluasan Unit Test:** Menambahkan `pytest` suite untuk modul `auth`, `users`, `products`, `orders`, dan `order_items` pada iterasi/branch terpisah setelah Checkpoint 3.
